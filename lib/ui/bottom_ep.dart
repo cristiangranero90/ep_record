@@ -15,6 +15,8 @@ class BottomEp extends StatelessWidget {
     return NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      elevation: 1.0,
       destinations: const <NavigationDestination>[
         NavigationDestination(
           icon: Icon(Icons.multitrack_audio),

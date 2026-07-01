@@ -1,5 +1,6 @@
 import 'package:ep_record/ui/bottom_ep.dart';
 import 'package:ep_record/ui/files_page.dart';
+import 'package:ep_record/ui/rail_ep.dart';
 import 'package:ep_record/ui/record_page.dart';
 import 'package:ep_record/ui/settings_page.dart';
 import 'package:ep_record/ui/theme.dart';
@@ -60,6 +61,28 @@ class _MyHomePageState extends State<MyHomePage> {
     // The Flutter framework has been optimized to make rerunning build methods
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
+    bool isWidth = MediaQuery.of(context).size.width <= 600;
+    Widget? bottomApp = isWidth
+        ? BottomEp(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+          )
+        : null;
+
+    Widget? railApp = !isWidth
+        ? RailEp(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+          )
+        : null;
 
     final pages = <Widget>[
       RecordPage().build(context),
@@ -68,16 +91,17 @@ class _MyHomePageState extends State<MyHomePage> {
     ];
 
     return Scaffold(
-      bottomNavigationBar: BottomEp(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-      ),
+      bottomNavigationBar: bottomApp,
       body: SafeArea(
-        child: IndexedStack(index: _selectedIndex, children: pages),
+        minimum: const EdgeInsets.all(10.0),
+        child: Row(
+          children: [
+            ?railApp,
+            Expanded(
+              child: IndexedStack(index: _selectedIndex, children: pages),
+            ),
+          ],
+        ),
       ),
     );
   }
