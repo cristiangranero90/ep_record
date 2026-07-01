@@ -85,7 +85,7 @@ class _MyHomePageState extends State<MyHomePage> {
         : null;
 
     final pages = <Widget>[
-      RecordPage().build(context),
+      RecordPage(),
       FilesPage().build(context),
       SettingsPage().build(context),
     ];
