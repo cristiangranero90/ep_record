@@ -17,33 +17,27 @@ class _RecordPageState extends State<RecordPage> {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              'record audio',
-              textAlign: TextAlign.start,
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-          ],
-        ),
+        tittle(context),
+
+        // Placeholder for audio waveform or visualization
+        SizedBox(height: 20.0), // Spacer between the title and buttons
         Container(
-          color: Colors.black54,
-          height: 200.0,
+          color: Colors.black87,
           padding: EdgeInsets.all(8.0),
+          height: 200.0, // Adjust the height as needed
+          width: double.infinity, // Make it take the full width
           child: Center(
             child: Text(
               'waiting',
               style: Theme.of(
                 context,
-              ).textTheme.displayLarge?.copyWith(color: Colors.white),
+              ).textTheme.titleLarge?.copyWith(color: Colors.white70),
             ),
           ),
-        ), // Placeholder for audio waveform or visualization
-
+        ),
+        //EpScreen(), // Custom widget for audio visualization
+        // Buttons for recording, pausing, and selecting audio source
         SizedBox(height: 20.0), // Spacer between the title and buttons
-        //Buttons for recording, pausing, and selecting audio source
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -121,6 +115,20 @@ class _RecordPageState extends State<RecordPage> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [],
+        ),
+      ],
+    );
+  }
+
+  Row tittle(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Text(
+          'record audio',
+          textAlign: TextAlign.start,
+          style: Theme.of(context).textTheme.headlineLarge,
         ),
       ],
     );

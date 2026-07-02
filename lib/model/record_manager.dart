@@ -19,7 +19,7 @@ class AudioRecorderManager {
       // Always verify user permissions first
       if (await _audioRecorder.hasPermission()) {
         // Define audio configurations (defaults to m4a/aac)
-        final _tempDir = await getTemporaryDirectory();
+        final tempDir = await getTemporaryDirectory();
         const recordConfig = RecordConfig(
           encoder: AudioEncoder.aacLc,
           sampleRate: 44100,
@@ -29,7 +29,7 @@ class AudioRecorderManager {
         // Start capturing audio to the designated path
         final fileName =
             'temp_audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
-        _tempFilePath = p.join(_tempDir.path, fileName);
+        _tempFilePath = p.join(tempDir.path, fileName);
 
         await _audioRecorder.start(recordConfig, path: _tempFilePath!);
       }
