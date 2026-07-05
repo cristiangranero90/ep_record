@@ -1,23 +1,10 @@
 import 'package:flutter/material.dart';
 
-class FilesPage {
+class FilesPage extends StatelessWidget {
+  const FilesPage({super.key});
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              'audio files',
-              textAlign: TextAlign.start,
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-          ],
-        ),
-      ],
-    );
+    return Center(child: Text('Files Page'));
   }
 }

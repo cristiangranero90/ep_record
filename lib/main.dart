@@ -1,3 +1,4 @@
+import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/bottom_ep.dart';
 import 'package:ep_record/ui/files_page.dart';
 import 'package:ep_record/ui/rail_ep.dart';
@@ -6,9 +7,15 @@ import 'package:ep_record/ui/settings_page.dart';
 import 'package:ep_record/ui/theme.dart';
 import 'package:ep_record/ui/util.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => RecordProvider())],
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -52,6 +59,11 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _selectedIndex = 0;
+  List<String> titulosPagina = [
+    'record audio',
+    'audio files',
+    'audio settings',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +104,15 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       bottomNavigationBar: bottomApp,
+      appBar: AppBar(
+        title: Text(titulosPagina[_selectedIndex]),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        elevation: 2.0,
+        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+
       body: SafeArea(
         minimum: const EdgeInsets.all(10.0),
         child: Row(
