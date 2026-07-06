@@ -9,6 +9,7 @@ import 'package:record/record.dart';
 class AudioRecorderManager {
   // 1. Initialize the recorder instance
   AudioRecorder _audioRecorder = AudioRecorder();
+  List<String> tempFiles = []; //Save all files on list
   List<AudioEncoder> encoderOptions = [
     AudioEncoder.aacLc,
     AudioEncoder.wav,
@@ -65,6 +66,7 @@ class AudioRecorderManager {
       final path = await _audioRecorder.stop();
       await _audioRecorder.dispose();
       _audioRecorder = AudioRecorder();
+      tempFiles.add(path!);
       return path; // Returns the exact path to the saved file
     } catch (e) {
       print('Error stopping record: $e');
