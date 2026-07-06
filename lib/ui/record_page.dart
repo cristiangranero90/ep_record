@@ -1,4 +1,5 @@
 import 'package:ep_record/providers/record_provider.dart';
+import 'package:ep_record/ui/utils/sound_wave.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,6 +34,33 @@ class RecordPage extends StatelessWidget {
             ),
             Text("is recording: ${recordProvider.isRecording}"),
           ],
+        ),
+        SizedBox(
+          height: 200,
+          width: double.maxFinite,
+          child: ValueListenableBuilder(
+            valueListenable: recordProvider.record.currentVolume,
+            builder: (context, value, child) {
+              return TweenAnimationBuilder<double>(
+                // Interpola suavemente el valor en 50 milisegundos para evitar saltos bruscos
+                tween: Tween<double>(
+                  begin: 0.0,
+                  end: recordProvider.isRecording ? value : 0.0,
+                ),
+                duration: const Duration(milliseconds: 60),
+                builder: (context, animatedVolume, child) {
+                  return CustomPaint(
+                    painter: SoundWavePainter(
+                      volume: animatedVolume,
+                      barColor: recordProvider.isRecording
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Colors.grey,
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ],
     );
