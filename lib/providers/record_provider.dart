@@ -15,15 +15,19 @@ class RecordProvider with ChangeNotifier {
     }
   }
 
-  Future<double> currentVolume() async {
-    notifyListeners();
-    return record.currentVolume.value;
+  ValueNotifier<List<double>> wavePoints() {
+    //notifyListeners();
+    return record.wavePointsNotifier;
+  }
+
+  ValueNotifier<List<String>> audioFiles() {
+    return record.tempFiles;
   }
 
   Future<void> stopRecording() async {
     if (isRecording) {
       isRecording = !isRecording;
-      await record.stopRecording();
+      record.stopRecording();
       notifyListeners();
     }
   }

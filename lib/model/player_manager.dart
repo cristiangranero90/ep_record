@@ -1,4 +1,4 @@
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 
 class AudioPlayerManager {
   final audioPlayer = AudioPlayer();
@@ -7,8 +7,8 @@ class AudioPlayerManager {
   Future<void> playAudio(String path) async {
     try {
       isPlaying = true;
-      await audioPlayer.setSourceDeviceFile(path);
-      await audioPlayer.resume();
+      await audioPlayer.setFilePath(path);
+      await audioPlayer.play();
     } catch (e) {
       print(e);
       isPlaying = false;

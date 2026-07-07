@@ -9,7 +9,9 @@ import 'package:record/record.dart';
 class AudioRecorderManager {
   // 1. Initialize the recorder instance
   AudioRecorder _audioRecorder = AudioRecorder();
-  List<String> tempFiles = []; //Save all files on list
+  ValueNotifier<List<String>> tempFiles = ValueNotifier<List<String>>([
+    
+  ]); //Save all files on list
   List<AudioEncoder> encoderOptions = [
     AudioEncoder.aacLc,
     AudioEncoder.wav,
@@ -21,11 +23,18 @@ class AudioRecorderManager {
     0.0,
   ); // Usa esto para mover tu animación
 
+  final ValueNotifier<List<double>> wavePointsNotifier =
+      ValueNotifier<List<double>>([]);
+  final List<double> _localPoints = [];
+  final int maxPoints = 40; // Número de barras visibles en pantalla
+
   // 2. Start recording to a local file path
   Future<void> startRecording() async {
     try {
       // Always verify user permissions first
       if (await _audioRecorder.hasPermission()) {
+        _localPoints.clear();
+        wavePointsNotifier.value = [];
         // Define audio configurations (defaults to m4a/aac)
         final tempDir = await getTemporaryDirectory();
         const recordConfig = RecordConfig(
@@ -48,6 +57,16 @@ class AudioRecorderManager {
               // Lo normalizamos a un rango de 0.0 a 1.0 para los widgets de Flutter:
               double value = (amplitude.current + 160) / 160;
               currentVolume.value = value.clamp(0.0, 1.0);
+
+              if (_localPoints.length >= maxPoints) {
+                _localPoints.removeAt(0); // Eliminamos el punto más viejo
+              }
+              _localPoints.add(
+                currentVolume.value,
+              ); // Agregamos el volumen real actual
+
+              // Notificamos solo a la UI del dibujo
+              wavePointsNotifier.value = List.from(_localPoints);
             });
       }
     } catch (e) {
@@ -66,10 +85,13 @@ class AudioRecorderManager {
       final path = await _audioRecorder.stop();
       await _audioRecorder.dispose();
       _audioRecorder = AudioRecorder();
-      tempFiles.add(path!);
+      tempFiles.value.add(path!);
+      wavePointsNotifier.value = [];
+
       return path; // Returns the exact path to the saved file
     } catch (e) {
       print('Error stopping record: $e');
+      wavePointsNotifier.value = [];
       _audioRecorder = AudioRecorder();
       return null;
     }
