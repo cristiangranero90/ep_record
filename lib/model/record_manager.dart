@@ -8,10 +8,8 @@ import 'package:record/record.dart';
 
 class AudioRecorderManager {
   // 1. Initialize the recorder instance
-  AudioRecorder _audioRecorder = AudioRecorder();
-  ValueNotifier<List<String>> tempFiles = ValueNotifier<List<String>>([
-    
-  ]); //Save all files on list
+  final AudioRecorder _audioRecorder = AudioRecorder();
+
   List<AudioEncoder> encoderOptions = [
     AudioEncoder.aacLc,
     AudioEncoder.wav,
@@ -66,6 +64,7 @@ class AudioRecorderManager {
               ); // Agregamos el volumen real actual
 
               // Notificamos solo a la UI del dibujo
+
               wavePointsNotifier.value = List.from(_localPoints);
             });
       }
@@ -81,18 +80,19 @@ class AudioRecorderManager {
         await _amplitudeSubscription!.cancel();
         _amplitudeSubscription = null;
       }
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future.delayed(const Duration(milliseconds: 500));
       final path = await _audioRecorder.stop();
       await _audioRecorder.dispose();
-      _audioRecorder = AudioRecorder();
-      tempFiles.value.add(path!);
-      wavePointsNotifier.value = [];
+      //_audioRecorder = AudioRecorder();
 
-      return path; // Returns the exact path to the saved file
+      wavePointsNotifier.value = [];
+      return path;
+      // Returns the exact path to the saved file
     } catch (e) {
       print('Error stopping record: $e');
       wavePointsNotifier.value = [];
-      _audioRecorder = AudioRecorder();
+      //_audioRecorder = AudioRecorder();
+
       return null;
     }
   }

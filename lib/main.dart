@@ -95,6 +95,16 @@ class _MyHomePageState extends State<MyHomePage> {
             },
           )
         : null;
+    PreferredSizeWidget? topBar = isWidth
+        ? AppBar(
+            title: Text(titulosPagina[_selectedIndex]),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            elevation: 2.0,
+            titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          )
+        : null;
 
     final pages = <Widget>[
       RecordPage(),
@@ -104,14 +114,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       bottomNavigationBar: bottomApp,
-      appBar: AppBar(
-        title: Text(titulosPagina[_selectedIndex]),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        elevation: 2.0,
-        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
+      appBar: topBar,
 
       body: SafeArea(
         minimum: const EdgeInsets.all(10.0),

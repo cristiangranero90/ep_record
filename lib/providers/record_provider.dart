@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class RecordProvider with ChangeNotifier {
   final AudioRecorderManager record = AudioRecorderManager();
+  ValueNotifier<List<String>> tempFiles = ValueNotifier<List<String>>([]);
   bool isRecording = false;
   //ValueNotifier<double> currentVolume = record.currentVolume;
 
@@ -21,13 +22,15 @@ class RecordProvider with ChangeNotifier {
   }
 
   ValueNotifier<List<String>> audioFiles() {
-    return record.tempFiles;
+    //notifyListeners();
+    return tempFiles;
   }
 
   Future<void> stopRecording() async {
     if (isRecording) {
       isRecording = !isRecording;
-      record.stopRecording();
+      String? path = await record.stopRecording();
+      tempFiles.value = [...tempFiles.value, (path ?? "tmp/file/1")];
       notifyListeners();
     }
   }
