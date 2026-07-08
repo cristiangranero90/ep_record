@@ -12,131 +12,134 @@ class RecordPage extends StatelessWidget {
     final recordProvider = context.watch<RecordProvider>();
 
     return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Material(
-            elevation: 10,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: EdgeInsets.all(4),
-              //color: Theme.of(context).colorScheme.inverseSurface,
-              height: 100,
-              width: double.maxFinite,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: Theme.of(context).colorScheme.inverseSurface,
-              ),
-              child: Stack(
-                alignment: AlignmentGeometry.center,
-                children: [
-                  ValueListenableBuilder(
-                    valueListenable: recordProvider.wavePoints(),
-                    builder: (context, pointsList, child) {
-                      return SvgPicture.asset(
-                        "lib/ui/images/screen.svg",
-                        fit: BoxFit.fitWidth,
+      child: Padding(
+        padding: const EdgeInsets.all(2.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Material(
+              elevation: 10,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: EdgeInsets.all(4),
+                //color: Theme.of(context).colorScheme.inverseSurface,
+                height: 100,
+                width: double.maxFinite,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Theme.of(context).colorScheme.inverseSurface,
+                ),
+                child: Stack(
+                  alignment: AlignmentGeometry.center,
+                  children: [
+                    ValueListenableBuilder(
+                      valueListenable: recordProvider.wavePoints(),
+                      builder: (context, pointsList, child) {
+                        return SvgPicture.asset(
+                          "lib/ui/images/screen.svg",
+                          fit: BoxFit.fitWidth,
 
-                        colorFilter: ColorFilter.saturation(
-                          pointsList.isEmpty ? 0 : pointsList.last,
-                        ),
+                          colorFilter: ColorFilter.saturation(
+                            pointsList.isEmpty ? 0 : pointsList.last,
+                          ),
 
-                        width: double.infinity,
-                      );
-                    },
-                  ),
-                  ValueListenableBuilder<List<double>>(
-                    valueListenable: recordProvider.wavePoints(),
-                    builder: (context, pointsList, child) {
-                      return CustomPaint(
-                        size: Size(MediaQuery.of(context).size.width, 60),
-                        painter: SoundWavePainter(
-                          points: pointsList,
-                          waveColor: Theme.of(
-                            context,
-                          ).colorScheme.onInverseSurface,
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                          width: double.infinity,
+                        );
+                      },
+                    ),
+                    ValueListenableBuilder<List<double>>(
+                      valueListenable: recordProvider.wavePoints(),
+                      builder: (context, pointsList, child) {
+                        return CustomPaint(
+                          size: Size(MediaQuery.of(context).size.width, 60),
+                          painter: SoundWavePainter(
+                            points: pointsList,
+                            waveColor: Theme.of(
+                              context,
+                            ).colorScheme.onInverseSurface,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          SizedBox(height: 10),
-          Row(
-            spacing: 10,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              squareButton(
-                context,
-                () {
-                  recordProvider.startRecording();
-                },
-                "RECORD",
-                Colors.deepOrange[300],
-              ),
-              squareButton(
-                context,
-                () {
-                  //TODO: Pause
-                },
-                "PAUSE",
-                Colors.grey[200],
-              ),
-              squareButton(
-                context,
-                () {
-                  recordProvider.stopRecording();
-                },
-                "STOP",
-                Colors.grey[200],
-              ),
-              squareButton(
-                context,
-                () {
-                  //TODO: Input list of devices
-                },
-                "INPUT",
-                Colors.grey[200],
-              ),
-            ],
-          ),
-          SizedBox(height: 10),
-          Divider(thickness: 1),
-          SizedBox(height: 10),
-          Text(
-            "Latest files recordered",
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          SizedBox(height: 10),
+            SizedBox(height: 10),
+            Row(
+              spacing: 10,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                squareButton(
+                  context,
+                  () {
+                    recordProvider.startRecording();
+                  },
+                  "RECORD",
+                  Colors.deepOrange[300],
+                ),
+                squareButton(
+                  context,
+                  () {
+                    //TODO: Pause
+                  },
+                  "PAUSE",
+                  Colors.grey[200],
+                ),
+                squareButton(
+                  context,
+                  () {
+                    recordProvider.stopRecording();
+                  },
+                  "STOP",
+                  Colors.grey[200],
+                ),
+                squareButton(
+                  context,
+                  () {
+                    //TODO: Input list of devices
+                  },
+                  "INPUT",
+                  Colors.grey[200],
+                ),
+              ],
+            ),
+            SizedBox(height: 10),
+            Divider(thickness: 1),
+            SizedBox(height: 10),
+            Text(
+              "Latest files recordered",
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            SizedBox(height: 10),
 
-          ValueListenableBuilder(
-            valueListenable: recordProvider.audioFiles(),
-            builder: (context, data, child) {
-              if (data.isEmpty) {
-                return Text(
-                  "No files recorderer yet",
-                  style: Theme.of(context).textTheme.bodySmall,
-                );
-              }
-              return ListView.builder(
-                itemCount: data.length,
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  return Column(
-                    children: [
-                      fileButton(() {}, data[index], context),
-                      SizedBox(height: 10),
-                    ],
+            ValueListenableBuilder(
+              valueListenable: recordProvider.audioFiles(),
+              builder: (context, data, child) {
+                if (data.isEmpty) {
+                  return Text(
+                    "No files recorderer yet",
+                    style: Theme.of(context).textTheme.bodySmall,
                   );
-                },
-              );
-            },
-          ),
-        ],
+                }
+                return ListView.builder(
+                  itemCount: data.length,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    return Column(
+                      children: [
+                        fileButton(() {}, data[index], context),
+                        SizedBox(height: 10),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -153,6 +156,7 @@ class RecordPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         mainAxisSize: MainAxisSize.max,
+        spacing: 10,
         children: [
           ElevatedButton(
             onPressed: function,
@@ -163,7 +167,14 @@ class RecordPage extends StatelessWidget {
             ),
             child: Icon(Icons.play_circle_rounded),
           ),
-          Text(audioTitle, style: Theme.of(context).textTheme.bodySmall),
+          Expanded(
+            child: Text(
+              audioTitle,
+              style: Theme.of(context).textTheme.bodySmall,
+              overflow: TextOverflow.ellipsis,
+              //softWrap: true,
+            ),
+          ),
           ElevatedButton(onPressed: () {}, child: Icon(Icons.more_horiz)),
         ],
       ),

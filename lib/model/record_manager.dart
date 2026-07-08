@@ -82,7 +82,7 @@ class AudioRecorderManager {
       }
       await Future.delayed(const Duration(milliseconds: 500));
       final path = await _audioRecorder.stop();
-      await _audioRecorder.dispose();
+      //await _audioRecorder.dispose();
       //_audioRecorder = AudioRecorder();
 
       wavePointsNotifier.value = [];
@@ -91,6 +91,7 @@ class AudioRecorderManager {
     } catch (e) {
       print('Error stopping record: $e');
       wavePointsNotifier.value = [];
+      //await _audioRecorder.dispose();
       //_audioRecorder = AudioRecorder();
 
       return null;
