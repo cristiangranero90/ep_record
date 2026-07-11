@@ -25,6 +25,7 @@ class AudioRecorderManager {
       ValueNotifier<List<double>>([]);
   final List<double> _localPoints = [];
   final int maxPoints = 40; // Número de barras visibles en pantalla
+  bool _isStopping = false;
 
   // 2. Start recording to a local file path
   Future<void> startRecording() async {
@@ -51,6 +52,7 @@ class AudioRecorderManager {
               const Duration(milliseconds: 50),
             ) // Actualiza cada 50ms
             .listen((amplitude) {
+              if (_isStopping) return;
               // amplitude.current va de -160dB (silencio) a 0dB (máximo volumen)
               // Lo normalizamos a un rango de 0.0 a 1.0 para los widgets de Flutter:
               double value = (amplitude.current + 160) / 160;
@@ -75,13 +77,19 @@ class AudioRecorderManager {
 
   // 3. Stop recording and retrieve the file path
   Future<String?> stopRecording() async {
+    if (_isStopping) return null;
+    _isStopping = true;
+
     try {
+      var path = await _audioRecorder.stop();
+      await Future.delayed(const Duration(milliseconds: 200));
+
       if (_amplitudeSubscription != null) {
         await _amplitudeSubscription!.cancel();
         _amplitudeSubscription = null;
       }
-      await Future.delayed(const Duration(milliseconds: 500));
-      final path = await _audioRecorder.stop();
+      await Future.microtask(() {});
+
       //await _audioRecorder.dispose();
       //_audioRecorder = AudioRecorder();
 
@@ -91,10 +99,18 @@ class AudioRecorderManager {
     } catch (e) {
       print('Error stopping record: $e');
       wavePointsNotifier.value = [];
+
+      if (_amplitudeSubscription != null) {
+        await _amplitudeSubscription!.cancel();
+        _amplitudeSubscription = null;
+      }
+
       //await _audioRecorder.dispose();
       //_audioRecorder = AudioRecorder();
 
       return null;
+    } finally {
+      _isStopping = false;
     }
   }
 

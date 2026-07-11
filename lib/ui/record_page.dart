@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/utils/sound_wave.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +42,7 @@ class RecordPage extends StatelessWidget {
                           fit: BoxFit.fitWidth,
 
                           colorFilter: ColorFilter.saturation(
-                            pointsList.isEmpty ? 0 : pointsList.last,
+                            pointsList.isEmpty ? 0 : pointsList.last - 0.5,
                           ),
 
                           width: double.infinity,
@@ -54,9 +56,7 @@ class RecordPage extends StatelessWidget {
                           size: Size(MediaQuery.of(context).size.width, 60),
                           painter: SoundWavePainter(
                             points: pointsList,
-                            waveColor: Theme.of(
-                              context,
-                            ).colorScheme.onInverseSurface,
+                            waveColor: Theme.of(context).colorScheme.tertiary,
                           ),
                         );
                       },
@@ -110,7 +110,7 @@ class RecordPage extends StatelessWidget {
             SizedBox(height: 10),
             Text(
               "Latest files recordered",
-              style: Theme.of(context).textTheme.labelLarge,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             SizedBox(height: 10),
 
@@ -152,20 +152,21 @@ class RecordPage extends StatelessWidget {
     return Material(
       elevation: 1,
       borderRadius: BorderRadius.circular(2),
+      shadowColor: Theme.of(context).colorScheme.onSurface,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         mainAxisSize: MainAxisSize.max,
         spacing: 10,
         children: [
-          ElevatedButton(
+          IconButton(
             onPressed: function,
-            style: ElevatedButton.styleFrom(
+            style: IconButton.styleFrom(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadiusGeometry.circular(6),
+                borderRadius: BorderRadiusGeometry.circular(2),
               ),
             ),
-            child: Icon(Icons.play_circle_rounded),
+            icon: Icon(Icons.play_circle_rounded),
           ),
           Expanded(
             child: Text(
@@ -175,7 +176,16 @@ class RecordPage extends StatelessWidget {
               //softWrap: true,
             ),
           ),
-          ElevatedButton(onPressed: () {}, child: Icon(Icons.more_horiz)),
+          IconButton(
+            onPressed: () {},
+            icon: Icon(Icons.more_horiz),
+            style: IconButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadiusGeometry.circular(2),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -193,14 +203,20 @@ class RecordPage extends StatelessWidget {
         elevation: 10,
         fixedSize: Size(80, 80),
         backgroundColor: backColor,
+
         padding: EdgeInsets.all(12),
         alignment: Alignment.topCenter,
-        textStyle: Theme.of(context).textTheme.labelMedium,
+
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(10),
         ),
       ),
-      child: Text(s, style: Theme.of(context).textTheme.bodySmall),
+      child: Text(
+        s,
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: Colors.black87),
+      ),
     );
   }
 }
