@@ -7,34 +7,39 @@ import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 
 class AudioRecorderManager {
-  // 1. Initialize the recorder instance
+  //Instance of AudioRecord
   final AudioRecorder _audioRecorder = AudioRecorder();
 
+  //TODO: List of encoders (Shown on UI)
   List<AudioEncoder> encoderOptions = [
     AudioEncoder.aacLc,
     AudioEncoder.wav,
     AudioEncoder.flac,
-  ]; // Default encoder
-  String? _tempFilePath; // Temporary file path for recording
+  ];
+  //Tempory file path
+  String? _tempFilePath;
+  //Data for main painter animation
   StreamSubscription<Amplitude>? _amplitudeSubscription;
-  ValueNotifier<double> currentVolume = ValueNotifier<double>(
-    0.0,
-  ); // Usa esto para mover tu animación
-
+  ValueNotifier<double> currentVolume = ValueNotifier<double>(0.0);
   final ValueNotifier<List<double>> wavePointsNotifier =
       ValueNotifier<List<double>>([]);
   final List<double> _localPoints = [];
-  final int maxPoints = 40; // Número de barras visibles en pantalla
+  final int maxPoints = 40;
+
+  //Flag
   bool _isStopping = false;
 
-  // 2. Start recording to a local file path
+  Future<List<InputDevice>> getInputList() {
+    return _audioRecorder.listInputDevices();
+  }
+
   Future<void> startRecording() async {
     try {
-      // Always verify user permissions first
+      // Permission verification TODO: If not, shown a modal
       if (await _audioRecorder.hasPermission()) {
         _localPoints.clear();
         wavePointsNotifier.value = [];
-        // Define audio configurations (defaults to m4a/aac)
+        // Temp path & recording config
         final tempDir = await getTemporaryDirectory();
         const recordConfig = RecordConfig(
           encoder: AudioEncoder.pcm16bits,
@@ -48,25 +53,17 @@ class AudioRecorderManager {
 
         await _audioRecorder.start(recordConfig, path: _tempFilePath!);
         _amplitudeSubscription = _audioRecorder
-            .onAmplitudeChanged(
-              const Duration(milliseconds: 50),
-            ) // Actualiza cada 50ms
+            .onAmplitudeChanged(const Duration(milliseconds: 50))
             .listen((amplitude) {
               if (_isStopping) return;
-              // amplitude.current va de -160dB (silencio) a 0dB (máximo volumen)
-              // Lo normalizamos a un rango de 0.0 a 1.0 para los widgets de Flutter:
+
               double value = (amplitude.current + 160) / 160;
               currentVolume.value = value.clamp(0.0, 1.0);
 
               if (_localPoints.length >= maxPoints) {
-                _localPoints.removeAt(0); // Eliminamos el punto más viejo
+                _localPoints.removeAt(0);
               }
-              _localPoints.add(
-                currentVolume.value,
-              ); // Agregamos el volumen real actual
-
-              // Notificamos solo a la UI del dibujo
-
+              _localPoints.add(currentVolume.value);
               wavePointsNotifier.value = List.from(_localPoints);
             });
       }
@@ -75,23 +72,20 @@ class AudioRecorderManager {
     }
   }
 
-  // 3. Stop recording and retrieve the file path
   Future<String?> stopRecording() async {
     if (_isStopping) return null;
     _isStopping = true;
 
     try {
-      var path = await _audioRecorder.stop();
-      await Future.delayed(const Duration(milliseconds: 200));
-
       if (_amplitudeSubscription != null) {
-        await _amplitudeSubscription!.cancel();
+        await _amplitudeSubscription?.cancel();
         _amplitudeSubscription = null;
       }
-      await Future.microtask(() {});
 
-      //await _audioRecorder.dispose();
-      //_audioRecorder = AudioRecorder();
+      var path = await _audioRecorder.stop();
+      //await _audioRecorder.cancel();
+      await Future.delayed(const Duration(milliseconds: 200));
+      await _audioRecorder.dispose();
 
       wavePointsNotifier.value = [];
       return path;
@@ -104,11 +98,9 @@ class AudioRecorderManager {
         await _amplitudeSubscription!.cancel();
         _amplitudeSubscription = null;
       }
+      _audioRecorder.dispose();
 
-      //await _audioRecorder.dispose();
-      //_audioRecorder = AudioRecorder();
-
-      return null;
+      return ("ERROR");
     } finally {
       _isStopping = false;
     }

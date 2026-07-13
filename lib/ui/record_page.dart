@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/utils/sound_wave.dart';
 import 'package:flutter/material.dart';

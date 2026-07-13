@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 class RecordProvider with ChangeNotifier {
   final AudioRecorderManager record = AudioRecorderManager();
   ValueNotifier<List<String>> tempFiles = ValueNotifier<List<String>>([]);
+  ValueNotifier<List<String>> inputList = ValueNotifier<List<String>>([]);
   bool isRecording = false;
   //ValueNotifier<double> currentVolume = record.currentVolume;
 
