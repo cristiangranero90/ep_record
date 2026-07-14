@@ -7,30 +7,41 @@ import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 
 class AudioRecorderManager {
-  //Instance of AudioRecord
-  final AudioRecorder _audioRecorder = AudioRecorder();
-
-  //TODO: List of encoders (Shown on UI)
-  List<AudioEncoder> encoderOptions = [
-    AudioEncoder.aacLc,
-    AudioEncoder.wav,
-    AudioEncoder.flac,
-  ];
   //Tempory file path
   String? _tempFilePath;
   //Data for main painter animation
   StreamSubscription<Amplitude>? _amplitudeSubscription;
   ValueNotifier<double> currentVolume = ValueNotifier<double>(0.0);
+  //Flag
+  bool _isStopping = false;
+  //Instance of AudioRecord
+  late final AudioRecorder _audioRecorder = AudioRecorder();
+  final ValueNotifier<List<InputDevice>> _inputList =
+      ValueNotifier<List<InputDevice>>([]);
+  List<AudioEncoder> encoderOptions = [
+    AudioEncoder.aacLc,
+    AudioEncoder.wav,
+    AudioEncoder.flac,
+  ];
   final ValueNotifier<List<double>> wavePointsNotifier =
       ValueNotifier<List<double>>([]);
   final List<double> _localPoints = [];
   final int maxPoints = 40;
 
-  //Flag
-  bool _isStopping = false;
+  AudioRecorderManager() {
+    _init();
+  }
 
-  Future<List<InputDevice>> getInputList() {
-    return _audioRecorder.listInputDevices();
+  void _init() async {
+    _inputList.value = await _audioRecorder.listInputDevices();
+  }
+
+  ValueNotifier<List<InputDevice>> getInputList() {
+    return _inputList;
+  }
+
+  String? tempFile() {
+    return _tempFilePath;
   }
 
   Future<void> startRecording() async {
@@ -85,7 +96,7 @@ class AudioRecorderManager {
       var path = await _audioRecorder.stop();
       //await _audioRecorder.cancel();
       await Future.delayed(const Duration(milliseconds: 200));
-      await _audioRecorder.dispose();
+      //await _audioRecorder.dispose();
 
       wavePointsNotifier.value = [];
       return path;
@@ -98,7 +109,7 @@ class AudioRecorderManager {
         await _amplitudeSubscription!.cancel();
         _amplitudeSubscription = null;
       }
-      _audioRecorder.dispose();
+      //_audioRecorder.dispose();
 
       return ("ERROR");
     } finally {
