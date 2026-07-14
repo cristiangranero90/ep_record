@@ -11,6 +11,7 @@ class RecordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recordProvider = context.watch<RecordProvider>();
+    String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
     AlertDialog inputDialog = AlertDialog(
       title: Text(
         "input devices",
@@ -132,9 +133,12 @@ class RecordPage extends StatelessWidget {
                   context,
                   () {
                     //TODO: Pause
+                    recordProvider.pause();
                   },
-                  "PAUSE",
-                  Colors.grey[200],
+                  pauseButton,
+                  pauseButton == "PAUSE"
+                      ? Colors.grey[200]
+                      : Colors.deepPurple[200],
                 ),
                 squareButton(
                   context,

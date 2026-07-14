@@ -7,8 +7,8 @@ class RecordProvider with ChangeNotifier {
   final ValueNotifier<List<String>> _tempFiles = ValueNotifier<List<String>>(
     [],
   );
-
   bool isRecording = false;
+  bool isPaused = false;
 
   //ValueNotifier<double> currentVolume = record.currentVolume;
 
@@ -35,10 +35,24 @@ class RecordProvider with ChangeNotifier {
   Future<void> stopRecording() async {
     if (isRecording) {
       isRecording = !isRecording;
+      isPaused = false;
       String? path = await record.stopRecording();
       _tempFiles.value = [..._tempFiles.value, (path ?? "tmp/file/1")];
       notifyListeners();
     }
+  }
+
+  Future<void> pause() async {
+    if (isRecording) {
+      if (!isPaused) {
+        isPaused = !isPaused;
+        await record.pauseRecording();
+      } else {
+        await record.resumeRecording();
+        isPaused = !isPaused;
+      }
+    }
+    notifyListeners();
   }
 
   String? fileFormat() {
