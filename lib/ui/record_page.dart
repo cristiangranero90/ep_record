@@ -1,9 +1,11 @@
+import 'package:ep_record/providers/player_provider.dart';
 import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/utils/sound_wave.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
+import 'package:record/record.dart';
 
 class RecordPage extends StatelessWidget {
   const RecordPage({super.key});
@@ -11,20 +13,36 @@ class RecordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recordProvider = context.watch<RecordProvider>();
+    final playerProvider = context.watch<PlayerProvider>();
+    final inputList = recordProvider.devices().value;
+    InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
+
     AlertDialog inputDialog = AlertDialog(
       title: Text(
-        "input devices",
+        "available devices",
         style: Theme.of(context).textTheme.headlineSmall,
       ),
       content: SizedBox(
         width: 200,
         height: 200,
-        child: ListView.builder(
-          itemCount: recordProvider.devices().value.length,
-          itemBuilder: (context, index) {
-            return Text(recordProvider.devices().value[index].label);
+        child: RadioGroup<InputDevice>(
+          groupValue: inputSelected,
+          onChanged: (device) {
+            inputSelected = device;
           },
+          child: ListView.builder(
+            itemCount: recordProvider.devices().value.length,
+            itemBuilder: (context, index) {
+              return RadioListTile<InputDevice>(
+                value: inputList[index],
+                title: Text(
+                  inputList[index].label,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              );
+            },
+          ),
         ),
       ),
 
@@ -35,7 +53,7 @@ class RecordPage extends StatelessWidget {
           },
           child: Text("Close"),
         ),
-        TextButton(onPressed: () {}, child: Text("Save")),
+        TextButton(onPressed: () {}, child: Text("Select")),
       ],
     );
 
@@ -132,7 +150,6 @@ class RecordPage extends StatelessWidget {
                 squareButton(
                   context,
                   () {
-                    //TODO: Pause
                     recordProvider.pause();
                   },
                   pauseButton,
@@ -151,13 +168,14 @@ class RecordPage extends StatelessWidget {
                 squareButton(
                   context,
                   () {
-                    //TODO: Input list of devices
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        return inputDialog;
-                      },
-                    );
+                    if (!recordProvider.isRecording) {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          return inputDialog;
+                        },
+                      );
+                    }
                   },
                   "INPUT",
                   Colors.grey[200],
@@ -189,9 +207,21 @@ class RecordPage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     return Column(
                       children: [
-                        fileButton(() {}, data[index], context)
-                            .animate()
-                            .fadeIn(duration: Duration(milliseconds: 400)),
+                        fileButton(
+                          () {
+                            playerProvider.isPlaying
+                                ? playerProvider.stopAudio()
+                                : playerProvider.playAudio(data[index]);
+                          },
+                          data[index],
+                          playerProvider.isPlaying
+                              ? Icon(Icons.stop_circle_rounded)
+                              : Icon(Icons.play_arrow_rounded),
+
+                          context,
+                        ).animate().fadeIn(
+                          duration: Duration(milliseconds: 500),
+                        ),
                         SizedBox(height: 10),
                       ],
                     );
@@ -208,6 +238,7 @@ class RecordPage extends StatelessWidget {
   Material fileButton(
     VoidCallback function,
     String audioTitle,
+    Icon icon,
     BuildContext context,
   ) {
     return Material(
@@ -227,7 +258,7 @@ class RecordPage extends StatelessWidget {
                 borderRadius: BorderRadiusGeometry.circular(2),
               ),
             ),
-            icon: Icon(Icons.play_circle_rounded),
+            icon: icon,
           ),
           Expanded(
             child: Text(

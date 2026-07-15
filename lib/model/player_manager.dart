@@ -1,28 +1,33 @@
-import 'package:just_audio/just_audio.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class AudioPlayerManager {
-  final audioPlayer = AudioPlayer();
-  bool isPlaying = false;
+  final _audioPlayer = AudioPlayer();
+  bool _isPlaying = false;
 
   Future<void> playAudio(String path) async {
-    try {
-      isPlaying = true;
-      await audioPlayer.setFilePath(path);
-      await audioPlayer.play();
-    } catch (e) {
-      print(e);
-      isPlaying = false;
+    if (!_isPlaying) {
+      _isPlaying = true;
+      try {
+        //await _audioPlayer.setSourceDeviceFile(path);
+        await _audioPlayer.play(DeviceFileSource(path)).whenComplete(() {
+          _isPlaying = false;
+        });
+      } catch (e) {
+        _isPlaying = false;
+      }
     }
+  }
+
+  bool isPlaying() {
+    return _isPlaying;
   }
 
   Future<void> stopAudio() async {
     try {
-      await audioPlayer.stop();
-      await audioPlayer.dispose();
+      await _audioPlayer.stop();
+      _isPlaying = false;
     } catch (e) {
-      print(e);
-      await audioPlayer.dispose();
-      isPlaying = false;
+      _isPlaying = false;
     }
   }
 }

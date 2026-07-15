@@ -1,3 +1,4 @@
+import 'package:ep_record/providers/player_provider.dart';
 import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/bottom_ep.dart';
 import 'package:ep_record/ui/files_page.dart';
@@ -12,7 +13,10 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => RecordProvider())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => RecordProvider()),
+        ChangeNotifierProvider(create: (_) => PlayerProvider()),
+      ],
       child: MyApp(),
     ),
   );
@@ -64,6 +68,12 @@ class _MyHomePageState extends State<MyHomePage> {
     'audio files',
     'audio settings',
   ];
+  @override
+  void dispose() {
+    // TODO: implement dispose
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

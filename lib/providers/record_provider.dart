@@ -7,6 +7,7 @@ class RecordProvider with ChangeNotifier {
   final ValueNotifier<List<String>> _tempFiles = ValueNotifier<List<String>>(
     [],
   );
+
   bool isRecording = false;
   bool isPaused = false;
 

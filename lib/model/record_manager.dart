@@ -53,13 +53,13 @@ class AudioRecorderManager {
         // Temp path & recording config
         final tempDir = await getTemporaryDirectory();
         const recordConfig = RecordConfig(
-          encoder: AudioEncoder.pcm16bits,
+          encoder: AudioEncoder.wav,
           sampleRate: 44100,
           numChannels: 2,
         );
         // Start capturing audio to the designated path
         final fileName =
-            'temp_audio_${DateTime.now().millisecondsSinceEpoch}.pcm';
+            'temp_audio_${DateTime.now().millisecondsSinceEpoch}.wav';
         _tempFilePath = p.join(tempDir.path, fileName);
 
         await _audioRecorder.start(recordConfig, path: _tempFilePath!);
