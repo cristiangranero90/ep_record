@@ -64,4 +64,12 @@ class RecordProvider with ChangeNotifier {
   ValueNotifier<List<InputDevice>> devices() {
     return record.getInputList();
   }
+
+  void setDevice(InputDevice device) {
+    record.setDevice(device);
+  }
+
+  InputDevice? getDevice() {
+    return record.getSelected();
+  }
 }

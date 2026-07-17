@@ -15,8 +15,17 @@ class RecordPage extends StatelessWidget {
     final recordProvider = context.watch<RecordProvider>();
     final playerProvider = context.watch<PlayerProvider>();
     final inputList = recordProvider.devices().value;
-    InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
+    //InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
+    var buttonPlay = playerProvider.isPlaying()
+        ? Icon(Icons.stop_circle_rounded)
+        : Icon(Icons.play_arrow_rounded);
+
+    void functionPlay(path) {
+      playerProvider.isPlaying()
+          ? playerProvider.stopAudio()
+          : playerProvider.playAudio(path);
+    }
 
     AlertDialog inputDialog = AlertDialog(
       title: Text(
@@ -27,9 +36,9 @@ class RecordPage extends StatelessWidget {
         width: 200,
         height: 200,
         child: RadioGroup<InputDevice>(
-          groupValue: inputSelected,
+          groupValue: recordProvider.getDevice(),
           onChanged: (device) {
-            inputSelected = device;
+            recordProvider.setDevice(device!);
           },
           child: ListView.builder(
             itemCount: recordProvider.devices().value.length,
@@ -209,14 +218,10 @@ class RecordPage extends StatelessWidget {
                       children: [
                         fileButton(
                           () {
-                            playerProvider.isPlaying
-                                ? playerProvider.stopAudio()
-                                : playerProvider.playAudio(data[index]);
+                            functionPlay(data[index]);
                           },
                           data[index],
-                          playerProvider.isPlaying
-                              ? Icon(Icons.stop_circle_rounded)
-                              : Icon(Icons.play_arrow_rounded),
+                          buttonPlay,
 
                           context,
                         ).animate().fadeIn(

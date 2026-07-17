@@ -3,23 +3,17 @@ import 'package:flutter/material.dart';
 
 class PlayerProvider with ChangeNotifier {
   final _audioPlayer = AudioPlayerManager();
-  bool isPlaying = false;
+  //late var isPlaying = _audioPlayer.isPlaying();
 
   Future<void> playAudio(String path) async {
-    if (!isPlaying) {
-      isPlaying = true;
-      await _audioPlayer.playAudio(path).whenComplete(() {
-        isPlaying = false;
-      });
-    }
+    await _audioPlayer.playAudio(path);
     notifyListeners();
   }
 
   Future<void> stopAudio() async {
-    if (isPlaying) {
-      await _audioPlayer.stopAudio();
-      isPlaying = false;
-    }
+    await _audioPlayer.stopAudio();
     notifyListeners();
   }
+
+  bool isPlaying() => _audioPlayer.isPlaying();
 }

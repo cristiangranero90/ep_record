@@ -1,9 +1,8 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-
 import 'package:record/record.dart';
 
 class AudioRecorderManager {
@@ -27,6 +26,8 @@ class AudioRecorderManager {
       ValueNotifier<List<double>>([]);
   final List<double> _localPoints = [];
   final int maxPoints = 40;
+  final log = Logger("AudioRecorder");
+  InputDevice? _selectedDevice;
 
   AudioRecorderManager() {
     _init();
@@ -34,6 +35,7 @@ class AudioRecorderManager {
 
   void _init() async {
     _inputList.value = await _audioRecorder.listInputDevices();
+    _selectedDevice = _inputList.value.first;
   }
 
   ValueNotifier<List<InputDevice>> getInputList() {
@@ -42,6 +44,18 @@ class AudioRecorderManager {
 
   String? tempFile() {
     return _tempFilePath;
+  }
+
+  InputDevice? getSelected() {
+    return _selectedDevice;
+  }
+
+  void setDevice(InputDevice device) {
+    if (_inputList.value.contains(device)) {
+      _selectedDevice = device;
+    } else {
+      log.shout("The device selected, do not exist ${device.toString()}");
+    }
   }
 
   Future<void> startRecording() async {
@@ -79,7 +93,7 @@ class AudioRecorderManager {
             });
       }
     } catch (e) {
-      print('Error starting record: $e');
+      log.shout(e);
     }
   }
 
