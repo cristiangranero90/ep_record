@@ -7,11 +7,16 @@ class RecordProvider with ChangeNotifier {
   final ValueNotifier<List<String>> _tempFiles = ValueNotifier<List<String>>(
     [],
   );
-
+  InputDevice? selectedInput;
+  List<InputDevice>? inputDevices = [];
   bool isRecording = false;
   bool isPaused = false;
 
-  //ValueNotifier<double> currentVolume = record.currentVolume;
+  RecordProvider() {
+    selectedInput = record.getSelected();
+    inputDevices = devices().value;
+    notifyListeners();
+  }
 
   Future<void> startRecording() async {
     if (!isRecording) {
@@ -67,9 +72,12 @@ class RecordProvider with ChangeNotifier {
 
   void setDevice(InputDevice device) {
     record.setDevice(device);
+    getDevice();
+    notifyListeners();
   }
 
-  InputDevice? getDevice() {
-    return record.getSelected();
+  void getDevice() {
+    selectedInput = record.getSelected();
+    notifyListeners();
   }
 }

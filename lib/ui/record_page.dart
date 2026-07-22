@@ -14,7 +14,7 @@ class RecordPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final recordProvider = context.watch<RecordProvider>();
     final playerProvider = context.watch<PlayerProvider>();
-    final inputList = recordProvider.devices().value;
+
     //InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
     var buttonPlay = playerProvider.isPlaying()
@@ -36,7 +36,7 @@ class RecordPage extends StatelessWidget {
         width: 200,
         height: 200,
         child: RadioGroup<InputDevice>(
-          groupValue: recordProvider.getDevice(),
+          groupValue: recordProvider.selectedInput,
           onChanged: (device) {
             recordProvider.setDevice(device!);
           },
@@ -44,9 +44,9 @@ class RecordPage extends StatelessWidget {
             itemCount: recordProvider.devices().value.length,
             itemBuilder: (context, index) {
               return RadioListTile<InputDevice>(
-                value: inputList[index],
+                value: recordProvider.devices().value[index],
                 title: Text(
-                  inputList[index].label,
+                  "ID: ${recordProvider.devices().value[index].id} Device: ${recordProvider.devices().value[index].label}",
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               );
@@ -178,6 +178,7 @@ class RecordPage extends StatelessWidget {
                   context,
                   () {
                     if (!recordProvider.isRecording) {
+                      recordProvider.getDevice();
                       showDialog(
                         context: context,
                         builder: (context) {
