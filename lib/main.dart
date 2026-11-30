@@ -7,7 +7,7 @@ import 'package:ep_record/ui/record_page.dart';
 import 'package:ep_record/ui/settings_page.dart';
 import 'package:ep_record/ui/theme.dart';
 import 'package:ep_record/ui/util.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 void main() {

@@ -27,7 +27,8 @@ class AudioRecorderManager {
   final List<double> _localPoints = [];
   final int maxPoints = 40;
   final log = Logger("AudioRecorder");
-  InputDevice? _selectedDevice;
+  final ValueNotifier<InputDevice?> _selectedDevice =
+      ValueNotifier<InputDevice?>(null);
 
   AudioRecorderManager() {
     _init();
@@ -35,7 +36,7 @@ class AudioRecorderManager {
 
   void _init() async {
     _inputList.value = await _audioRecorder.listInputDevices();
-    _selectedDevice = _inputList.value.first;
+    _selectedDevice.value = _inputList.value.first;
   }
 
   ValueNotifier<List<InputDevice>> getInputList() {
@@ -46,13 +47,13 @@ class AudioRecorderManager {
     return _tempFilePath;
   }
 
-  InputDevice? getSelected() {
+  ValueNotifier<InputDevice?> getSelected() {
     return _selectedDevice;
   }
 
   void setDevice(InputDevice device) {
     if (_inputList.value.contains(device)) {
-      _selectedDevice = device;
+      _selectedDevice.value = device;
     } else {
       log.shout("The device selected, do not exist ${device.toString()}");
     }

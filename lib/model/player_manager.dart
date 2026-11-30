@@ -15,6 +15,7 @@ class AudioPlayerManager {
         //When the source is setted in other instance, resume is used
         await _audioPlayer.resume();
         await Future.delayed(Duration(seconds: 2));
+        getPlayerID();
         _isPlaying = false;
       } catch (e) {
         _isPlaying = false;
@@ -31,8 +32,13 @@ class AudioPlayerManager {
     }
   }
 
+  String? getPlayerID() {
+    print("Spurce is: ${_audioPlayer.playerId}");
+    return _audioPlayer.source.toString();
+  }
+
   bool isPlaying() {
-    return _isPlaying;
+    return _audioPlayer.getCurrentPosition() == _audioPlayer.getDuration();
   }
 
   Future<void> pauseAudio() async {

@@ -1,19 +1,23 @@
 import 'package:ep_record/model/player_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlayerProvider with ChangeNotifier {
   final _audioPlayer = AudioPlayerManager();
-  //late var isPlaying = _audioPlayer.isPlaying();
+  late var isPlaying = _audioPlayer.isPlaying();
 
   Future<void> playAudio(String path) async {
     await _audioPlayer.playAudio(path);
+    isPlaying = getPlay();
     notifyListeners();
   }
 
   Future<void> stopAudio() async {
     await _audioPlayer.stopAudio();
+    isPlaying = getPlay();
     notifyListeners();
   }
 
-  bool isPlaying() => _audioPlayer.isPlaying();
+  String? getId() => _audioPlayer.getPlayerID();
+
+  bool getPlay() => _audioPlayer.isPlaying();
 }

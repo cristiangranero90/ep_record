@@ -1,7 +1,7 @@
 import 'package:ep_record/providers/player_provider.dart';
 import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/utils/sound_wave.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
@@ -17,12 +17,13 @@ class RecordPage extends StatelessWidget {
 
     //InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
-    var buttonPlay = playerProvider.isPlaying()
+    InputDevice? selectedDevice = recordProvider.selectedInput.value;
+    var buttonPlay = playerProvider.isPlaying
         ? Icon(Icons.stop_circle_rounded)
         : Icon(Icons.play_arrow_rounded);
 
     void functionPlay(path) {
-      playerProvider.isPlaying()
+      playerProvider.isPlaying
           ? playerProvider.stopAudio()
           : playerProvider.playAudio(path);
     }
@@ -36,7 +37,7 @@ class RecordPage extends StatelessWidget {
         width: 200,
         height: 200,
         child: RadioGroup<InputDevice>(
-          groupValue: recordProvider.selectedInput,
+          groupValue: recordProvider.selectedInput.value,
           onChanged: (device) {
             recordProvider.setDevice(device!);
           },
@@ -58,11 +59,20 @@ class RecordPage extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () {
+            selectedDevice = recordProvider.selectedInput.value;
             Navigator.pop(context);
           },
           child: Text("Close"),
         ),
-        TextButton(onPressed: () {}, child: Text("Select")),
+        TextButton(
+          onPressed: () {
+            if (selectedDevice != recordProvider.selectedInput) {
+              recordProvider.setDevice(selectedDevice!);
+            }
+            Navigator.pop(context);
+          },
+          child: Text("Select"),
+        ),
       ],
     );
 
@@ -222,7 +232,9 @@ class RecordPage extends StatelessWidget {
                             functionPlay(data[index]);
                           },
                           data[index],
-                          buttonPlay,
+                          playerProvider.isPlaying
+                              ? Icon(Icons.stop_circle_rounded)
+                              : Icon(Icons.play_arrow_rounded),
 
                           context,
                         ).animate().fadeIn(

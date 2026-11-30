@@ -7,13 +7,13 @@ class RecordProvider with ChangeNotifier {
   final ValueNotifier<List<String>> _tempFiles = ValueNotifier<List<String>>(
     [],
   );
-  InputDevice? selectedInput;
+  ValueNotifier<InputDevice?> selectedInput = ValueNotifier<InputDevice?>(null);
   List<InputDevice>? inputDevices = [];
   bool isRecording = false;
   bool isPaused = false;
 
   RecordProvider() {
-    selectedInput = record.getSelected();
+    selectedInput.value = record.getSelected().value;
     inputDevices = devices().value;
     notifyListeners();
   }
@@ -71,13 +71,14 @@ class RecordProvider with ChangeNotifier {
   }
 
   void setDevice(InputDevice device) {
-    record.setDevice(device);
-    getDevice();
+    //record.setDevice(device);
+    selectedInput.value = device;
+    //getDevice();
     notifyListeners();
   }
 
   void getDevice() {
-    selectedInput = record.getSelected();
+    selectedInput.value = record.getSelected().value;
     notifyListeners();
   }
 }
