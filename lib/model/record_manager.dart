@@ -31,12 +31,13 @@ class AudioRecorderManager {
       ValueNotifier<InputDevice?>(null);
 
   AudioRecorderManager() {
-    _init();
+    refreshDevices();
   }
 
-  void _init() async {
-    _inputList.value = await _audioRecorder.listInputDevices();
-    _selectedDevice.value = _inputList.value.first;
+  Future<void> refreshDevices() async {
+    final list = await _audioRecorder.listInputDevices();
+    _inputList.value = list;
+    _selectedDevice.value ??= list.firstOrNull;
   }
 
   ValueNotifier<List<InputDevice>> getInputList() {
@@ -117,7 +118,6 @@ class AudioRecorderManager {
       return path;
       // Returns the exact path to the saved file
     } catch (e) {
-      print('Error stopping record: $e');
       wavePointsNotifier.value = [];
 
       if (_amplitudeSubscription != null) {

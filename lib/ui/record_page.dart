@@ -18,6 +18,8 @@ class RecordPage extends StatelessWidget {
     //InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
     InputDevice? selectedDevice = recordProvider.selectedInput.value;
+
+    //TODO: Button play isn't working
     var buttonPlay = playerProvider.isPlaying
         ? Icon(Icons.stop_circle_rounded)
         : Icon(Icons.play_arrow_rounded);
@@ -27,54 +29,6 @@ class RecordPage extends StatelessWidget {
           ? playerProvider.stopAudio()
           : playerProvider.playAudio(path);
     }
-
-    AlertDialog inputDialog = AlertDialog(
-      title: Text(
-        "available devices",
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      content: SizedBox(
-        width: 200,
-        height: 200,
-        child: RadioGroup<InputDevice>(
-          groupValue: recordProvider.selectedInput.value,
-          onChanged: (device) {
-            recordProvider.setDevice(device!);
-          },
-          child: ListView.builder(
-            itemCount: recordProvider.devices().value.length,
-            itemBuilder: (context, index) {
-              return RadioListTile<InputDevice>(
-                value: recordProvider.devices().value[index],
-                title: Text(
-                  "ID: ${recordProvider.devices().value[index].id} Device: ${recordProvider.devices().value[index].label}",
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-
-      actions: [
-        TextButton(
-          onPressed: () {
-            selectedDevice = recordProvider.selectedInput.value;
-            Navigator.pop(context);
-          },
-          child: Text("Close"),
-        ),
-        TextButton(
-          onPressed: () {
-            if (selectedDevice != recordProvider.selectedInput) {
-              recordProvider.setDevice(selectedDevice!);
-            }
-            Navigator.pop(context);
-          },
-          child: Text("Select"),
-        ),
-      ],
-    );
 
     return SingleChildScrollView(
       child: Padding(
@@ -192,7 +146,55 @@ class RecordPage extends StatelessWidget {
                       showDialog(
                         context: context,
                         builder: (context) {
-                          return inputDialog;
+                          return AlertDialog(
+                            title: Text(
+                              "available devices",
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            content: SizedBox(
+                              width: 250,
+                              height: 200,
+                              child: Consumer<RecordProvider>(
+                                builder: (context, provider, _) {
+                                  final deviceList = provider.devices().value;
+                                  if (deviceList.isEmpty) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(),
+                                    );
+                                  }
+                                  return RadioGroup<InputDevice>(
+                                    groupValue: provider.selectedInput.value,
+                                    onChanged: (device) {
+                                      if (device != null) {
+                                        provider.setDevice(device);
+                                      }
+                                    },
+                                    child: ListView.builder(
+                                      itemCount: deviceList.length,
+                                      itemBuilder: (context, index) {
+                                        final device = deviceList[index];
+                                        return RadioListTile<InputDevice>(
+                                          value: device,
+                                          title: Text(
+                                            "ID: ${device.id} Device: ${device.label}",
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text("Close"),
+                              ),
+                            ],
+                          );
                         },
                       );
                     }
@@ -200,52 +202,53 @@ class RecordPage extends StatelessWidget {
                   "INPUT",
                   Colors.grey[200],
                 ),
-              ],
-            ),
-            SizedBox(height: 10),
-            Divider(thickness: 1),
-            SizedBox(height: 10),
-            Text(
-              "Latest files recordered",
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            SizedBox(height: 10),
 
-            ValueListenableBuilder(
-              valueListenable: recordProvider.audioFiles(),
-              builder: (context, data, child) {
-                if (data.isEmpty) {
-                  return Text(
-                    "No files recorderer yet",
-                    style: Theme.of(context).textTheme.bodySmall,
-                  );
-                }
-                return ListView.builder(
-                  itemCount: data.length,
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    return Column(
-                      children: [
-                        fileButton(
-                          () {
-                            functionPlay(data[index]);
-                          },
-                          data[index],
-                          playerProvider.isPlaying
-                              ? Icon(Icons.stop_circle_rounded)
-                              : Icon(Icons.play_arrow_rounded),
+                SizedBox(height: 10),
+                Divider(thickness: 1),
+                SizedBox(height: 10),
+                Text(
+                  "Latest files recordered",
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                SizedBox(height: 10),
 
-                          context,
-                        ).animate().fadeIn(
-                          duration: Duration(milliseconds: 500),
-                        ),
-                        SizedBox(height: 10),
-                      ],
+                ValueListenableBuilder(
+                  valueListenable: recordProvider.audioFiles(),
+                  builder: (context, data, child) {
+                    if (data.isEmpty) {
+                      return Text(
+                        "No files recorderer yet",
+                        style: Theme.of(context).textTheme.bodySmall,
+                      );
+                    }
+                    return ListView.builder(
+                      itemCount: data.length,
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        return Column(
+                          children: [
+                            fileButton(
+                              () {
+                                functionPlay(data[index]);
+                              },
+                              data[index],
+                              playerProvider.isPlaying
+                                  ? Icon(Icons.stop_circle_rounded)
+                                  : Icon(Icons.play_arrow_rounded),
+
+                              context,
+                            ).animate().fadeIn(
+                              duration: Duration(milliseconds: 500),
+                            ),
+                            SizedBox(height: 10),
+                          ],
+                        );
+                      },
                     );
                   },
-                );
-              },
+                ),
+              ],
             ),
           ],
         ),

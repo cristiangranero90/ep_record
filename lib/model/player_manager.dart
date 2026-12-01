@@ -33,7 +33,6 @@ class AudioPlayerManager {
   }
 
   String? getPlayerID() {
-    print("Spurce is: ${_audioPlayer.playerId}");
     return _audioPlayer.source.toString();
   }
 

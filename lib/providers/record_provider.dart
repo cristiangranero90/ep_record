@@ -13,6 +13,11 @@ class RecordProvider with ChangeNotifier {
   bool isPaused = false;
 
   RecordProvider() {
+    loadDevices();
+  }
+
+  Future<void> loadDevices() async {
+    await record.refreshDevices();
     selectedInput.value = record.getSelected().value;
     inputDevices = devices().value;
     notifyListeners();
