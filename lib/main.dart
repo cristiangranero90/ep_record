@@ -9,7 +9,6 @@ import 'package:ep_record/ui/theme.dart';
 import 'package:ep_record/ui/util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:record/record.dart';
 
 void main() {
   runApp(

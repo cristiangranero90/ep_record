@@ -17,7 +17,6 @@ class RecordPage extends StatelessWidget {
 
     //InputDevice? inputSelected = recordProvider.devices().value.firstOrNull;
     String pauseButton = recordProvider.isPaused ? "RESUME" : "PAUSE";
-    InputDevice? selectedDevice = recordProvider.selectedInput.value;
 
     //TODO: Button play isn't working
     var buttonPlay = playerProvider.isPlaying

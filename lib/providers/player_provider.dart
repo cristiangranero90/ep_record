@@ -19,5 +19,8 @@ class PlayerProvider with ChangeNotifier {
 
   String? getId() => _audioPlayer.getPlayerID();
 
-  bool getPlay() => _audioPlayer.isPlaying();
+  bool getPlay() {
+    notifyListeners();
+    return _audioPlayer.isPlaying();
+  }
 }

@@ -1,6 +1,22 @@
-# ep_record
+# EP Record
 
-A new Flutter project.
+Record audio files fast.
+Choose your capture device, then hit **Rec**, this is all.
+
+Based on EP series from Teenega Engineering.
+
+### Running the application
+
+**Work in progress** - The application works, but some pages are not complete.
+- Run on linux device:
+```bash
+flutter run -d linux
+```
+
+- Run on Android device (Emulator or phisical smartphone):
+```bash
+flutter run -d android
+```
 
 ## Getting Started
 
