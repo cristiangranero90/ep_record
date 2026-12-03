@@ -1,13 +1,25 @@
+import 'package:ep_record/providers/player_provider.dart';
+import 'package:ep_record/providers/record_provider.dart';
 import 'package:ep_record/ui/bottom_ep.dart';
 import 'package:ep_record/ui/files_page.dart';
+import 'package:ep_record/ui/rail_ep.dart';
 import 'package:ep_record/ui/record_page.dart';
 import 'package:ep_record/ui/settings_page.dart';
 import 'package:ep_record/ui/theme.dart';
 import 'package:ep_record/ui/util.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => RecordProvider()),
+        ChangeNotifierProvider(create: (_) => PlayerProvider()),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -51,6 +63,17 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _selectedIndex = 0;
+  List<String> titulosPagina = [
+    'record audio',
+    'audio files',
+    'audio settings',
+  ];
+  @override
+  void dispose() {
+    // TODO: implement dispose
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,24 +83,59 @@ class _MyHomePageState extends State<MyHomePage> {
     // The Flutter framework has been optimized to make rerunning build methods
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
+    bool isWidth = MediaQuery.of(context).size.width <= 600;
+    Widget? bottomApp = isWidth
+        ? BottomEp(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+          )
+        : null;
+
+    Widget? railApp = !isWidth
+        ? RailEp(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+          )
+        : null;
+    PreferredSizeWidget? topBar = isWidth
+        ? AppBar(
+            title: Text(titulosPagina[_selectedIndex]),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            elevation: 2.0,
+            titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          )
+        : null;
 
     final pages = <Widget>[
-      RecordPage().build(context),
+      RecordPage(),
       FilesPage().build(context),
       SettingsPage().build(context),
     ];
 
     return Scaffold(
-      bottomNavigationBar: BottomEp(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-      ),
+      bottomNavigationBar: bottomApp,
+      appBar: topBar,
+
       body: SafeArea(
-        child: IndexedStack(index: _selectedIndex, children: pages),
+        minimum: const EdgeInsets.all(10.0),
+        child: Row(
+          children: [
+            ?railApp,
+            Expanded(
+              child: IndexedStack(index: _selectedIndex, children: pages),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,28 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class SettingsPage {
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              'settings',
-              textAlign: TextAlign.start,
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-            SizedBox(width: 10.0),
-            Icon(
-              Icons.settings_outlined,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ],
-        ),
-      ],
-    );
+    return Center(child: Text('Settings Page'));
   }
 }
